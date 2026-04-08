@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý thông tin sinh viên</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+    <link rel="stylesheet" href="static/fontawesome-free-6.5.1-web/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-info">
+                <div>
+                    <a href="{{ url_for('index') }}" id="back">
+                        <div class="arrow">
+                            <i class="fa-solid fa-angle-left"></i>Back
+                        </div>
+                    </a>
+                </div>
+                <span id="current-time">17:38:12 PM</span>
+                <span id="current-date">20-04-2021</span>
+            </div>
+            <h1>Quản lý sinh viên</h1>
+            <!-- <div class="admin-area">
+                <button class="login">Đăng nhập</button>
+            </div> -->
+        </header>
+        <main>
+            <div class="header-main">
+                <div id="sum">
+                    <p>Tổng số học sinh: <span id="sums"></span></p>
+                </div>
+                <span>
+                    <select name="options" id="status-down" onchange="FilterMember()">
+                        <option value="Tất cả" selected>Tất cả</option>
+                    </select>
+                </span>
+                <input type="search" name="" id="search" oninput="searchUser()" placeholder="Nhập tên cần tìm...">
+            </div>
+            <div class="student-info">
+                <table id="group">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã sinh viên</th>
+                            <th>Họ và tên</th>
+                            <th>Giới tính</th>
+                            <th>Ngày sinh</th>
+                            <th>Lớp</th>
+                            <th>Chuyên ngành</th>
+                            <th>Email</th>
+                            <th>Thêm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groups"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script type="text/javascript">
+        const listgruop = document.querySelector("#groups");
+        const selectElement = document.getElementById("status-down");
+        var studentInfo = {{ student_info | tojson }};
+
+        studentInfo.sort(function (a, b) {
+            return a[0] - b[0];
+        });
+        console.log(studentInfo);
+
+        renderMember(studentInfo);
+        render_class_option(studentInfo);
+
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        function renderMember(lists) {
+            var sum = 0;
+            var htmls = lists.map(function (list, index) {
+                sum += 1;
+
+                var date = new Date(list[3]);
+                var day = date.getDate().toString().padStart(2, '0');
+                var month = (date.getMonth() + 1).toString().padStart(2, '0');
+                var year = date.getFullYear();
+                var formattedDate = `${day}/${month}/${year}`;
+
+                return `
+                    <tr class="member-${list[0]}">
+                        <td>${index + 1}</td>
+                        <td>${list[0]}</td>
+                        <td>${list[1]}</td>
+                        <td>${list[2]}</td> <!-- Hiển thị ngày/tháng/năm -->
+                        <td>${formattedDate}</td>
+                        <td>${list[4]}</td>
+                        <td>${list[5]}</td>
+                        <td>${list[6]}</td>
+                        <td></td>
+                    </tr>
+                `;
+            });
+            listgruop.innerHTML = htmls.join('');
+            document.getElementById('sums').textContent = sum;
+        }
+
+        function render_class_option(students) {
+            const classes = new Set();
+
+            students.forEach(student => {
+                const className = student[4];
+                classes.add(className);
+            });
+
+            classes.forEach(className => {
+                const option = document.createElement("option");
+                option.value = className;
+                option.textContent = className;
+                selectElement.appendChild(option);
+            });
+        }
+
+        function updateTime() {
+            const now = new Date();
+
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const formattedTime = `${(hours % 12 || 12).toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${period}`;
+
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+
+            document.getElementById("current-time").textContent = formattedTime;
+            document.getElementById("current-date").textContent = formattedDate;
+        }
+
+        function FilterMember() {
+            const targetStatus = document.getElementById('status-down').value;
+            var userFilter = studentInfo.filter(student => {
+                return student[4].toUpperCase().includes(targetStatus.toUpperCase());
+            })
+            if (targetStatus == "Tất cả") {
+                renderMember(studentInfo)
+            } else {
+                renderMember(userFilter)
+            }
+        }
+
+        function searchUser() {
+            var valueSearchInput = document.getElementById('search').value;
+            var userSearch = studentInfo.filter(student => {
+                return student[1].toUpperCase().includes(valueSearchInput.toUpperCase())
+            })
+            renderMember(userSearch);
+        }
+    </script>
+</body>
+
+</html>

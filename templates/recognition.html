@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh sinh viên</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='recognition.css') }}">
+    <link rel="stylesheet" href="static/fontawesome-free-6.5.1-web/css/all.min.css">
+</head>
+
+<body>
+    <div id="notification" class="notification">
+        <span id="notification-message"></span>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-info">
+                <div>
+                    <a href="{{ url_for('index') }}" id="back">
+                        <div class="arrow">
+                            <i class="fa-solid fa-angle-left"></i>Back
+                        </div>
+                    </a>
+                </div>
+                <span id="current-time">17:38:12 PM</span>
+                <span id="current-date">20-04-2021</span>
+            </div>
+            <h1>Điểm danh sinh viên</h1>
+            <!-- <div class="admin-area">
+                <button class="login">Đăng nhập</button>
+            </div> -->
+        </header>
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <h2>Nhập Mã Ca Học</h2>
+                <input type="text" id="session-code" placeholder="Mã ca học"> <br>
+                <button id="submit-session-code">Submit</button>
+            </div>
+        </div>
+        <main>
+            <div id="stream_video">
+                <img src="" id="img_frame" alt="Đang xử lý camera lớp học">
+                <p>Tổng số sinh viên đã ghi nhận được: <span id="sum">0</span></p>
+            </div>
+            <div id="stream_info">
+                <h2>Thông tin sinh viên ghi nhận</h2>
+                <table id="group">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã sinh viên</th>
+                            <th>Họ và tên</th>
+                            <th>Lớp</th>
+                            <th>Thời gian</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groups"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <script>
+        updateTime();
+        setInterval(updateTime, 1000);
+        var classIdList = {{ ma_ca_hoc | tojson }};
+        classIdList = classIdList.flat()
+        console.log(classIdList)
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const modal = document.getElementById('modal');
+            const submitButton = document.getElementById('submit-session-code');
+            const sessionCodeInput = document.getElementById('session-code');
+            const streamVideo = document.getElementById('stream_video');
+            const streamInfo = document.getElementById('stream_info');
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notification-message');
+
+            modal.style.display = 'block';
+
+            submitButton.addEventListener('click', function () {
+                const sessionCode = sessionCodeInput.value.trim().toUpperCase();
+
+                if (sessionCode !== "") {
+                    console.log('Mã Ca Học:', sessionCode);
+
+                    if (!classIdList.includes(sessionCode)) {
+                        // Hiển thị thông báo lỗi nếu mã không hợp lệ
+                        notificationMessage.textContent = `Mã ca học "${sessionCode}" không hợp lệ!`;
+                        notification.style.display = 'block';
+                        notification.classList.remove('success');
+                        notification.classList.add('error');
+                        notification.classList.add('show');
+
+                        setTimeout(() => {
+                            notification.classList.remove('show');
+                        }, 3000);
+
+                        return;
+                    }
+
+                    // Mã ca học hợp lệ, gửi yêu cầu POST đến Flask backend
+                    fetch('/recognition', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            session_code: sessionCode
+                        })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Dữ liệu từ server:', data);
+
+                            // Hiển thị thông báo thành công
+                            notificationMessage.textContent = `Mã ca học "${sessionCode}" hợp lệ!`;
+                            notification.style.display = 'block';
+                            notification.classList.remove('error');
+                            notification.classList.add('success');
+                            notification.classList.add('show');
+
+                            setTimeout(() => {
+                                notification.classList.remove('show');
+                            }, 3000);
+                        })
+                        .catch(error => console.error('Lỗi khi gửi yêu cầu:', error));
+
+                    modal.style.display = 'none';
+                    streamVideo.style.display = 'block';
+                    streamInfo.style.display = 'block';
+
+                    startVideoAndRecognition(sessionCode);
+                } else {
+                    alert("Vui lòng nhập mã ca học!");
+                }
+            });
+        });
+
+
+        function startVideoAndRecognition(sessionCode) {
+            const displayedStudentIds = new Set();
+            document.getElementById('img_frame').src = `/video_feed`;
+
+            setInterval(() => {
+                fetch('/face_info')
+                    .then(response => response.json())
+                    .then(data => {
+                        const faceInfoDiv = document.getElementById('groups');
+                        let uniqueCount = 0;
+
+                        data.forEach(face => {
+                            if (!displayedStudentIds.has(face.student_id)) {
+                                const info = document.createElement('tr');
+                                info.classList.add('new-student');
+                                info.innerHTML = `
+                                    <td>${face.student_index}</td>
+                                    <td>177102${face.student_id}</td>
+                                    <td>${face.student_name}</td>
+                                    <td>${face.student_class}</td>
+                                    <td>${face.timestamp}</td>
+                                `;
+                                displayedStudentIds.add(face.student_id);
+                                faceInfoDiv.insertBefore(info, faceInfoDiv.firstChild);
+
+                                uniqueCount++;
+                            }
+                        });
+
+                        document.getElementById('sum').textContent = displayedStudentIds.size;
+                        setTimeout(() => {
+                            const newStudents = document.querySelectorAll('.new-student');
+                            newStudents.forEach(student => student.classList.remove('new-student'));
+                        }, 2000);
+                    })
+                    .catch(error => console.error('Error fetching face_info:', error));
+            }, 1000);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const formattedTime = `${(hours % 12 || 12).toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${period}`;
+
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+
+            document.getElementById("current-time").textContent = formattedTime;
+            document.getElementById("current-date").textContent = formattedDate;
+        }
+    </script>
+</body>
+
+</html>

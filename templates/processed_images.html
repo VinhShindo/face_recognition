@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ảnh đã xử lý</title>
+</head>
+<body>
+    <h1>Danh sách ảnh đã xử lý</h1>
+    <div>
+        {% for image in images %}
+            <div style="margin-bottom: 20px;">
+                <img src="{{ url_for('static', filename=folder.split('/')[-1] + '/' + image) }}" alt="{{ image }}" style="max-width: 300px;">
+                <p>{{ image }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

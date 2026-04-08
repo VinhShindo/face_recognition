@@ -1,0 +1,155 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #ff8c00;
+    padding: 20px 30px;
+    background-color: white;
+    height: 10vh;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.header-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+h1 {
+    text-align: center;
+    color: #ff8c00;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+a {
+    text-decoration: none;
+    color: black;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 30px;
+    overflow: hidden;
+}
+
+.header-main {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    font-family: 'Times New Roman', Times, serif;
+}
+
+#sum {
+    font-size: 1.2em;
+    margin-right: auto;
+}
+
+#status-down,
+#search {
+    padding: 5px 10px;
+    font-size: large;
+    font-family: 'Times New Roman', Times, serif;
+    margin-right: 10px;
+    border: 1px solid black;
+}
+
+.student-info {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #ccc;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    table-layout: auto;
+    color: #333;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    background-color: #ff9800;
+    color: #fff;
+    font-weight: bold;
+    padding: 10px;
+    z-index: 2;
+    text-align: left;
+}
+
+tbody tr:nth-child(even) td {
+    background-color: #f2f2f2;
+}
+
+tbody tr:hover td {
+    background-color: #ffedcc;
+}
+
+td {
+    padding: 10px;
+    font-weight: bold;
+    background-color: #fff;
+    border-bottom: 1px solid #ccc;
+    text-align: left;
+}
+
+th:nth-child(1),
+td:nth-child(1) {
+    text-align: center;
+}
+
+
+.arrow {
+    padding: 0 30px;
+    cursor: pointer;
+    font-size: 25px;
+    color: #ff8c00;
+}
+
+@keyframes animate {
+    0% {
+        opacity: 0;
+        transform: rotate(45deg) translate(-20px, -20px);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: rotate(45deg) translate(20px, 20px);
+    }
+}

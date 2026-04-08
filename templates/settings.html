@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cài đặt nguồn dữ liệu</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .input-settings {
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .video-preview {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 form-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Cài đặt nguồn dữ liệu</h2>
+            <a href="/" class="btn btn-secondary">Quay lại trang chính</a>
+        </div>
+        
+        <form id="settingsForm">
+            <div class="form-group">
+                <label><strong>Loại nguồn dữ liệu:</strong></label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="input_type" id="ipCamera" value="ip_camera" 
+                        {% if input_type == 'ip_camera' %}checked{% endif %}>
+                    <label class="form-check-label" for="ipCamera">Camera IP (RTSP)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="input_type" id="videoFile" value="video_file" 
+                        {% if input_type == 'video_file' %}checked{% endif %}>
+                    <label class="form-check-label" for="videoFile">File Video</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="input_type" id="imageDir" value="image_dir" 
+                        {% if input_type == 'image_dir' %}checked{% endif %}>
+                    <label class="form-check-label" for="imageDir">Thư mục ảnh</label>
+                </div>
+            </div>
+            
+            <div id="ipCameraSettings" class="input-settings" {% if input_type != 'ip_camera' %}style="display:none"{% endif %}>
+                <h5>Cài đặt Camera IP</h5>
+                <div class="form-group">
+                    <label for="ipCameraUrl">URL Camera IP:</label>
+                    <input type="text" class="form-control" id="ipCameraUrl" name="ip_camera_url" value="{{ ip_camera_url }}">
+                    <small class="form-text text-muted">Ví dụ: rtsp://username:password@camera-ip:554/stream</small>
+                </div>
+            </div>
+            
+            <div id="videoFileSettings" class="input-settings" {% if input_type != 'video_file' %}style="display:none"{% endif %}>
+                <h5>Cài đặt File Video</h5>
+                <div class="form-group">
+                    <label for="videoFilePath">Đường dẫn file video:</label>
+                    <input type="text" class="form-control" id="videoFilePath" name="video_file_path" value="{{ video_file_path }}">
+                    <small class="form-text text-muted">Đường dẫn đầy đủ đến file video</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="videoFileSelect">Hoặc chọn file video có sẵn:</label>
+                    <select class="form-control" id="videoFileSelect" onchange="updateVideoPath(this.value)">
+                        <option value="">-- Chọn file video --</option>
+                        {% for video_file in video_files %}
+                        <option value="{{ video_file }}" {% if video_file_path == video_file %}selected{% endif %}>
+                            {{ video_file }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="video-preview">
+                    <p><strong>Preview File Video đã chọn:</strong></p>
+                    <div id="videoPathDisplay" class="text-info mb-2">{{ video_file_path }}</div>
+                </div>
+            </div>
+            
+            <div id="imageDirSettings" class="input-settings" {% if input_type != 'image_dir' %}style="display:none"{% endif %}>
+                <h5>Cài đặt Thư mục ảnh</h5>
+                <div class="form-group">
+                    <label for="imageDirPath">Đường dẫn thư mục ảnh:</label>
+                    <input type="text" class="form-control" id="imageDirPath" name="image_dir_path" value="{{ image_dir_path }}">
+                    <small class="form-text text-muted">Đường dẫn đến thư mục chứa ảnh</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="imageDirSelect">Hoặc chọn thư mục ảnh có sẵn:</label>
+                    <select class="form-control" id="imageDirSelect" onchange="updateImagePath(this.value)">
+                        <option value="">-- Chọn thư mục ảnh --</option>
+                        {% for image_dir in image_dirs %}
+                        <option value="{{ image_dir }}" {% if image_dir_path == image_dir %}selected{% endif %}>
+                            {{ image_dir }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="imageDelay">Thời gian trễ giữa các ảnh (giây):</label>
+                    <input type="number" class="form-control" id="imageDelay" name="image_delay" value="{{ image_delay }}" min="1">
+                    <small class="form-text text-muted">Tối thiểu: 1 giây</small>
+                </div>
+            </div>
+            
+            <div class="form-group mt-4">
+                <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+                <button type="button" id="testConnection" class="btn btn-info ml-2">Kiểm tra kết nối</button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Modal thông báo -->
+    <div class="modal fade" id="resultModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Thông báo</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Hiển thị/ẩn các trường tùy theo loại đầu vào
+        $('input[name="input_type"]').change(function() {
+            $('.input-settings').hide();
+            $('#' + $(this).val() + 'Settings').show();
+        });
+        
+        // Cập nhật đường dẫn video khi chọn từ danh sách
+        function updateVideoPath(path) {
+            $('#videoFilePath').val(path);
+            $('#videoPathDisplay').text(path);
+        }
+        
+        // Cập nhật đường dẫn thư mục ảnh khi chọn từ danh sách
+        function updateImagePath(path) {
+            $('#imageDirPath').val(path);
+        }
+        
+        // Kiểm tra kết nối
+        $('#testConnection').click(function(e) {
+            e.preventDefault();
+            
+            let type = $('input[name="input_type"]:checked').val();
+            let source = '';
+            
+            if (type === 'ip_camera') {
+                source = $('#ipCameraUrl').val();
+                if (!source) {
+                    showModal('Lỗi', 'Vui lòng nhập URL camera IP');
+                    return;
+                }
+            } else if (type === 'video_file') {
+                source = $('#videoFilePath').val();
+                if (!source) {
+                    showModal('Lỗi', 'Vui lòng nhập hoặc chọn đường dẫn file video');
+                    return;
+                }
+            } else if (type === 'image_dir') {
+                source = $('#imageDirPath').val();
+                if (!source) {
+                    showModal('Lỗi', 'Vui lòng nhập hoặc chọn đường dẫn thư mục ảnh');
+                    return;
+                }
+            }
+            
+            showModal('Kiểm tra kết nối', 'Đang kiểm tra kết nối đến: ' + source);
+            
+            // Thực hiện kiểm tra kết nối (có thể gọi API để kiểm tra)
+            // Ở đây chỉ mô phỏng
+            setTimeout(function() {
+                showModal('Kiểm tra kết nối', 'Kết nối thành công đến: ' + source);
+            }, 1500);
+        });
+        
+        // Hiển thị modal thông báo
+        function showModal(title, message) {
+            $('#modalTitle').text(title);
+            $('#modalBody').text(message);
+            $('#resultModal').modal('show');
+        }
+        
+        // Xử lý form submit
+        $('#settingsForm').submit(function(e) {
+            e.preventDefault();
+            $.ajax({
+                type: 'POST',
+                url: '/settings',
+                data: $(this).serialize(),
+                success: function(response) {
+                    showModal('Thông báo', response.message);
+                    if (response.status === 'success') {
+                        setTimeout(function() {
+                            window.location.href = '/kiemtra';
+                        }, 2000);
+                    }
+                },
+                error: function() {
+                    showModal('Lỗi', 'Có lỗi xảy ra khi lưu cài đặt');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

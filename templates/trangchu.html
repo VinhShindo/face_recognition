@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh sinh viên</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='trangchu.css') }}">
+    <link rel="stylesheet" href="static/fontawesome-free-6.5.1-web/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-info">
+                <span id="current-time">17:38:12 PM</span>
+                <span id="current-date">20-04-2021</span>
+            </div>
+            <h1>Hệ thống nhận diện khuôn mặt</h1>
+            <!-- <div class="admin-area">
+                <button class="login">Đăng nhập</button>
+            </div> -->
+        </header>
+        <main>
+            <div class="grid">
+                <a href="{{ url_for('student') }}">
+                    <div class="card"><i class="fa-solid fa-user-graduate"></i> <br> Sinh viên</div>
+                </a>
+                <a href="{{ url_for('recognition') }}">
+                    <div class="card"><i class="fas fa-camera"></i> <br> Nhận diện</div>
+                </a>
+                <a href="{{ url_for('register') }}">
+                    <div class="card"><i class="fa-solid fa-pen-to-square"></i> <br>Điểm danh</div>
+                </a>
+                <a href="{{ url_for('subject') }}">
+                    <div class="card"><i class="fas fa-book"></i> <br> Học phần</div>
+                </a>
+                <a href="{{ url_for('statistic') }}">
+                    <div class="card"><i class="fas fa-chart-pie"></i> <br> Thống kê</div>
+                </a>
+                <a href="{{ url_for('schedule') }}">
+                    <div class="card"><i class="fas fa-calendar-alt"></i> <br> Buổi học</div>
+                </a>
+
+            </div>
+        </main>
+    </div>
+    <script>
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        function updateTime() {
+            const now = new Date();
+
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const formattedTime = `${(hours % 12 || 12).toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${period}`;
+
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+
+            document.getElementById("current-time").textContent = formattedTime;
+            document.getElementById("current-date").textContent = formattedDate;
+        }
+    </script>
+</body>
+
+</html>

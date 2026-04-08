@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh sinh viên</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='statistic.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome-free-6.5.1-web/css/all.min.css') }}">
+</head>
+<body>
+    <div class="container">  
+        <header>
+            <div class="header-info">
+                <div>
+                    <a href="{{ url_for('index') }}" id="back">
+                        <div class="arrow">
+                            <i class="fa-solid fa-angle-left"></i>Back
+                        </div>
+                    </a>
+                </div>
+                <span id="current-time">17:38:12 PM</span>  
+                <span id="current-date">20-04-2021</span> 
+            </div>  
+            <h1>THỐNG KÊ ĐIỂM DANH</h1>  
+            <!-- <div class="admin-area">  
+                <button class="login">Đăng nhập</button>  
+            </div>   -->
+        </header>  
+        <main>  
+            <div class="container">
+                <h2>Thống Kê Điểm Danh Theo Ngày & Ca Học</h2>
+                
+                <div class="filter-section">
+                    <label for="date">Chọn ngày:</label>
+                    <select id="date" onchange="filterByDate()">
+                        {% for date in dates %}
+                            <option value="{{ date }}" {% if date == selected_date %}selected{% endif %}>
+                                {{ date }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+        
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Mã Ca Học</th>
+                            <th>Tên Môn Học</th>
+                            <th>Tổng SV</th>
+                            <th>Có Mặt</th>
+                            <th>Vắng Mặt</th>
+                            <th>Tỷ Lệ %</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if stats_list %}
+                            {% for stat in stats_list %}
+                                <tr>
+                                    <td>{{ stat[0] }}</td>
+                                    <td>{{ stat[1] }}</td>
+                                    <td>{{ stat[2] }}</td>
+                                    <td>{{ stat[3] }}</td>
+                                    <td>{{ stat[4] }}</td>
+                                    <td>
+                                        {% set ratio = (stat[3] / stat[2] * 100) if stat[2] > 0 else 0 %}
+                                        {{ "%.1f"|format(ratio) }}%
+                                    </td>
+                                    <td><button class="view-btn" onclick="showDetail('{{ stat[0] }}')">Xem</button></td>
+                                </tr>
+                            {% endfor %}
+                            <tr class="total-row">
+                                <td>Tổng số ca: {{ total_classes }}</td>
+                                <td></td>
+                                <td>Tổng SV: {{ total_students }}</td>
+                                <td>Có mặt: {{ total_present }}</td>
+                                <td>Vắng: {{ total_absent }}</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7">Không có dữ liệu cho ngày {{ selected_date }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+        
+                <!-- Modal chi tiết -->
+                <div id="detailModal" class="detail-modal">
+                    <div class="detail-content">
+                        <h2 id="modalTitle">Chi tiết điểm danh</h2>
+                        <table class="detail-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã SV</th>
+                                    <th>Họ Tên</th>
+                                    <th>Trạng Thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailTableBody">
+                                <!-- Dữ liệu sẽ được điền bằng JavaScript -->
+                            </tbody>
+                        </table>
+                        <button class="export-btn" onclick="exportToExcel()">Xuất Excel</button>
+                        <button class="export-btn" style="background-color: #f44336;" onclick="closeModal()">Đóng</button>
+                    </div>
+                </div>
+            </div>
+        </main>  
+    </div>
+    <script>
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const formattedTime = `${(hours % 12 || 12).toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${period}`;
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+            document.getElementById("current-time").textContent = formattedTime;
+            document.getElementById("current-date").textContent = formattedDate;
+        }
+
+        // Dữ liệu chi tiết từ server
+        const classData = {
+            {% for detail in detail_list %}
+                '{{ detail[3] }}': [
+                    {% for d in detail_list if d[3] == detail[3] %}
+                    { maSV: '{{ d[0] }}', hoTen: '{{ d[1] }}', trangThai: '{{ d[2].split(',')[0].strip() }}' },
+                    {% endfor %}
+                ],
+            {% endfor %}
+        };
+
+        // Hiển thị modal chi tiết
+        function showDetail(classCode) {
+            const modal = document.getElementById('detailModal');
+            const tableBody = document.getElementById('detailTableBody');
+            const title = document.getElementById('modalTitle');
+            
+            title.textContent = `Chi tiết điểm danh - ${classCode}`;
+            tableBody.innerHTML = '';
+
+            const students = classData[classCode] || [];
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.maSV}</td>
+                    <td>${student.hoTen}</td>
+                    <td>${student.trangThai}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            modal.style.display = 'flex';
+        }
+
+        // Đóng modal
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // Xuất Excel
+        function exportToExcel() {
+            const table = document.getElementById('detailTableBody').closest('table');
+            let csv = [];
+    
+            // Lấy tất cả hàng trong bảng (bao gồm header)
+            const rows = table.querySelectorAll('tr');
+            rows.forEach(row => {
+                const rowData = [];
+                row.querySelectorAll('td, th').forEach(cell => {
+                    // Bọc mỗi ô bằng dấu ngoặc kép để tránh lỗi khi có dấu phẩy
+                    rowData.push('"' + cell.textContent.replace(/"/g, '""') + '"');
+                });
+                csv.push(rowData.join(','));
+            });
+
+            // Thêm BOM vào đầu chuỗi để Excel nhận UTF-8
+            const csvContent = '\uFEFF' + csv.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'diem_danh_chi_tiet.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+
+        // Đóng modal khi nhấn ngoài
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target == modal) modal.style.display = 'none';
+        }
+
+        // Lọc theo ngày
+        function filterByDate() {
+            const selectedDate = document.getElementById('date').value;
+            window.location.href = `/statistic?date=${selectedDate}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+body {  
+    font-family: Arial, sans-serif;  
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container { 
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+header {  
+    display: flex; 
+    text-align: center;
+    align-items: center; 
+    border-bottom: 2px solid #ff8c00;  
+    padding: 20px 30px;
+    background-color: white;
+    height: 5vh;
+    position: relative;
+}
+
+.header-info {  
+    display: flex;  
+    gap: 20px;  
+}  
+
+/* .admin-area {  
+    display: flex;  
+    align-items: center;  
+    gap: 10px;  
+}   */
+
+h1 {  
+    text-align: center;  
+    color: #ff8c00;  
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}  
+
+main {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.6);
+    flex: 1;
+    overflow: hidden;
+}
+
+.grid {
+    display: grid;  
+    grid-template-columns: repeat(3, 1fr);  
+    gap: 50px;  
+}  
+
+.card {  
+    background-color: #f9f9f9;  
+    border: 1px solid #ddd;  
+    border-radius: 10px;  
+    font-size: 1.5em;
+    padding: 70px;  
+    text-align: center;  
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);  
+    cursor: pointer;  
+    transition: transform 0.2s ease-in-out;  
+}  
+
+.card:hover {  
+    transform: translateY(-20px);
+    color: #ff8c00;
+    border: 1px solid #ff8c00;
+}
+
+i {
+    font-size: 1.3em;
+    padding: 10px;
+}
+
+.login {
+    background-color: white;
+    padding: 10px 20px;
+    border: 1px solid black;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: black;
+}

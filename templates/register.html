@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xem thông tin điểm danh</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='register.css') }}">
+    <link rel="stylesheet" href="static/fontawesome-free-6.5.1-web/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.0/animate.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-info">
+                <div>
+                    <a href="{{ url_for('index') }}" id="back">
+                        <div class="arrow">
+                            <i class="fa-solid fa-angle-left"></i>Back
+                        </div>
+                    </a>
+                </div>
+                <span id="current-time">17:38:12 PM</span>
+                <span id="current-date">20-04-2021</span>
+            </div>
+            <h1>Quản lý điểm danh</h1>
+        </header>
+        <main>
+            <div class="header-main">
+                <div id="sum">
+                    <p>Tổng số bản ghi: <span id="sums"></span></p>
+                </div>
+                <button id="downloadBtn" onclick="downloadCSV()">Xuất file excel</button>
+                <span>
+                    <select name="options" id="status-down">
+                        <option value="all" hidden>Lựa chọn cách tìm kiếm</option>
+                        <option value="Mã sinh viên">Mã sinh viên</option>
+                        <option value="Mã ca học">Mã ca học</option>
+                        <option value="Ngày">Ngày</option>
+                    </select>
+                </span>
+                <input type="search" name="" id="search" oninput="searchUser()" placeholder="Nhập tên cần tìm...">
+            </div>
+            <div class="student-info">
+                <table id="group">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã sinh viên</th>
+                            <th>Mã ca học</th>
+                            <th>Giờ điểm danh vào</th>
+                            <th>Giờ điểm danh ra</th>
+                            <th>Ngày điểm danh</th>
+                            <th>Trạng thái điểm danh vào</th>
+                            <th>Trạng thái điểm danh ra</th>
+                            <th>Ghi chú</th>
+                            <th>Chức năng</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groups"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <div id="form-change" hidden>
+        <div class="header-form-change">
+            <h3>Sửa thông tin điểm danh</h3>
+            <i class="fa-solid fa-xmark"></i>
+        </div>
+        <div class="form-data">
+            <div class="form-data-1">
+                <label class="form-label-change" for="id-change">Mã sinh viên</label>
+                <input class="form-input-change" type="text" id="id-change" disabled>
+                <label class="form-label-change" for="timein-change">Giờ điểm danh vào</label>
+                <input class="form-input-change" type="datetime" id="timein-change">
+                <label class="form-label-change" for="statusin-change">Trạn thái điểm danh vào</label>
+                <input class="form-input-change" type="text" id="statusin-change" disabled>
+            </div>
+            <div class="form-data-2">
+                <label class="form-label-change" for="classId-change">Mã ca học</label>
+                <input class="form-input-change" type="text" id="classId-change" disabled>
+                <label class="form-label-change" for="timeout-change">Giờ điểm danh ra</label>
+                <input class="form-input-change" type="datetime" name="" id="timeout-change">
+                <label class="form-label-change" for="statusout-change">Trạng thái điểm danh ra</label>
+                <input class="form-input-change" type="text" id="statusout-change" disabled>
+            </div>
+        </div>
+        <div class="note">
+            <label class="form-label-change" for="note-change">Ngày điểm danh</label>
+            <input type="date" class="form-input-change" id="date-change" disabled>
+            <label class="form-label-change" for="note-change">Ghi chú</label>
+            <textarea class="form-input-change" id="note-change"></textarea>
+        </div>
+        <button id="save">Lưu lại</button>
+        <button id="cancel">Hủy</button>
+    </div>
+    <div id="form-download" hidden>
+        <div class="header-form-download">
+            <h3>Lưu thông tin điểm danh</h3>
+            <i class="fa-solid fa-xmark"></i>
+        </div>
+        <label for="class-id-download" class="form-label-change">Chọn ca học</label>
+        <select name="" id="class-id-download" class="form-input-change">
+            <option value="" hidden>Lựa chọn ca học</option>
+        </select>
+        <label for="date-download" class="form-label-change">Chọn ngày</label>
+        <input type="date" name="" id="date-download" class="form-input-change">
+        <button id="save-download">Lưu lại</button>
+        <button id="cancel">Hủy</button>
+    </div>
+    <div id="cover"></div>
+    <script>
+        const groupList = document.querySelector("#groups");
+        var registerList = {{ regist_list | tojson }};
+        var scheduleList = {{ schedule_list | tojson }};
+
+        registerList = formatSortArray(registerList)
+        console.log(registerList);
+        console.log(scheduleList);
+
+        renderMember(registerList);
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        function replaceNullWithEmptyString(arr) {
+            return arr.map(item => {
+                if (Array.isArray(item)) {
+                    return replaceNullWithEmptyString(item);
+                } else {
+                    return item === null ? "" : item;
+                }
+            });
+        }
+
+        function formatSortArray(arr) {
+            arr.sort(function (a, b) {
+                const dateA = new Date(a[3]);
+                const dateB = new Date(b[3]);
+
+                return dateB - dateA;
+            });
+
+            arr.sort((a, b) => {
+                return b[1].localeCompare(a[1]);
+            })
+
+            return replaceNullWithEmptyString(arr)
+        }
+
+        function renderMember(list) {
+            var total = 0;
+            var htmls = list.map(function (member, index) {
+                total += 1;
+
+                var date = new Date(member[3]);
+                var day = date.getDate().toString().padStart(2, '0');
+                var month = (date.getMonth() + 1).toString().padStart(2, '0');
+                var year = date.getFullYear();
+                var formattedDate = `${day}/${month}/${year}`;
+
+                return `
+                <tr class="member-${member[0]}">
+                    <td>${index + 1}</td>
+                    <td>${member[0]}</td>
+                    <td>${member[1]}</td>
+                    <td>${member[2]}</td>
+                    <td>${member[6]}</td>
+                    <td>${formattedDate}</td>
+                    <td>${member[4].split(",")[0]}</td>
+                    <td>${member[4].split(",")[1]}</td>
+                    <td>${member[5]}</td>
+                    <td>
+                        <button id="change" onclick="handdleChangeMember(${member[0]}, '${member[1]}', '${formattedDate}')">Sửa</button>
+                    </td>
+                </tr>
+            `;
+            });
+            groupList.innerHTML = htmls.join('');
+            document.getElementById('sums').textContent = total;
+        }
+
+        function updateTime() {
+            const now = new Date();
+
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const formattedTime = `${(hours % 12 || 12).toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${period}`;
+
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+
+            document.getElementById("current-time").textContent = formattedTime;
+            document.getElementById("current-date").textContent = formattedDate;
+        }
+
+        function searchUser() {
+            var searchValue = document.getElementById('search').value;
+            var targetStatus = document.getElementById('status-down').value;
+
+            if (targetStatus == "Mã sinh viên") {
+                var userSearch = registerList.filter(student => {
+                    return student[0].toString().includes(searchValue);
+                })
+
+                renderMember(userSearch);
+            } else if (targetStatus == "Mã ca học") {
+                var userSearch = registerList.filter(student => {
+                    return student[1].toUpperCase().includes(searchValue.toUpperCase());
+                })
+                renderMember(userSearch);
+            } else if (targetStatus == "Ngày") {
+                var userSearch = registerList.filter(student => {
+                    return student[3].toUpperCase().includes(searchValue.toUpperCase());
+                })
+                renderMember(userSearch);
+            }
+        }
+
+        function isValidTime(time) {
+            const regex = /^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
+            return regex.test(time);
+        }
+
+        function convertToSeconds(time) {
+            const parts = time.split(':');
+            const hours = parseInt(parts[0], 10);
+            const minutes = parseInt(parts[1], 10);
+            const seconds = parseInt(parts[2], 10);
+
+            return hours * 3600 + minutes * 60 + seconds;
+        }
+
+        function timeDifference(time1, time2) {
+            const seconds1 = convertToSeconds(time1);
+            const seconds2 = convertToSeconds(time2);
+
+            let diffInSeconds = seconds1 - seconds2;
+
+            if (diffInSeconds < 0) {
+                return -1;
+            } else {
+                const hours = Math.floor(diffInSeconds / 3600);
+                diffInSeconds %= 3600;
+                const minutes = Math.floor(diffInSeconds / 60);
+                const seconds = diffInSeconds % 60;
+
+                return { hours, minutes, seconds };
+            }
+        }
+
+        function formatObjectFields(data) {
+            Object.entries(data).forEach(([key, value]) => {
+                if (value === "") {
+                    data[key] = null;
+                }
+            });
+            return data;
+        }
+
+        function convertDateFormat(dateStr) {
+            const [day, month, year] = dateStr.split('/');
+            return `${year}-${month}-${day}`;
+        }
+
+        function handdleChangeMember(id, classIds, dates) {
+            $("#form-change").fadeIn(300);
+            $("#cover").css('position', 'fixed');
+            document.getElementById('form-change').style.display = 'block';
+
+            var studentId = document.getElementById('id-change');
+            var classId = document.getElementById('classId-change');
+            var timeIn = document.getElementById('timein-change');
+            var statusIn = document.getElementById('statusin-change');
+            var timeOut = document.getElementById('timeout-change');
+            var statusOut = document.getElementById('statusout-change');
+            var note = document.getElementById('note-change');
+            var dateChange = document.getElementById('date-change');
+
+            var studentInfo = registerList.filter(function (student) {
+                var date = new Date(student[3]);
+                var day = date.getDate().toString().padStart(2, '0');
+                var month = (date.getMonth() + 1).toString().padStart(2, '0');
+                var year = date.getFullYear();
+                var formattedDate = `${day}/${month}/${year}`;
+
+                return student[0].toString().includes(id.toString()) &&
+                    formattedDate.toString().includes(dates.toString()) &&
+                    student[1].includes(classIds);
+            });
+
+            studentInfo = studentInfo.flat();
+
+            if (studentInfo.length > 0) {
+                studentId.value = studentInfo[0];
+                classId.value = studentInfo[1];
+                timeIn.value = studentInfo[2];
+                dateChange.value = studentInfo[3];
+                statusIn.value = studentInfo[4].split(',')[0].trim();
+                timeOut.value = studentInfo[6];
+                statusOut.value = studentInfo[4].split(',')[1].trim();
+                note.value = studentInfo[5];
+            } else {
+                pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Cảnh báo', 'Không tìm thấy sinh viên phù hợp', 5000);
+                return;
+            }
+
+            document.getElementById('save').onclick = function () {
+                var classInfo = scheduleList.filter(function (cl) {
+                    return cl[0].includes(studentInfo[1]);
+                })
+                classInfo = classInfo.flat();
+
+                if (!isValidTime(timeIn.value)) {
+                    pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Cảnh báo', 'Thời gian vào nhập không hợp lệ', 5000);
+                    return;
+                }
+
+                if (timeOut.value != "" && timeOut.value != null) {
+                    if (!isValidTime(timeOut.value)) {
+                        pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Cảnh báo', 'Thời gian ra nhập không hợp lệ', 5000);
+                        return;
+                    }
+                }
+
+                diffIn = timeDifference(timeIn.value, classInfo[1]);
+                // console.log(diffIn)
+                var statusInChange = "";
+                var noteChange = note.value;
+                if (diffIn < 0) {
+                    pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Cảnh báo', 'Thời gian vào nhập không hợp lệ', 5000);
+                    return;
+                } else {
+                    if (diffIn.minutes <= 10) {
+                        statusInChange = "Đi học";
+                        noteChange = "";
+                    } else if (diffIn.minutes <= 50) {
+                        statusInChange = "Đi học";
+                        noteChange = `Đi muộn ${diffIn.minutes} phút`;
+                    } else {
+                        statusInChange = "Vắng";
+                        noteChange += `\nĐi muộn ${diffIn.hours} giờ ${diffIn.minutes} phút ${diffIn.seconds} giây`
+                    }
+                }
+
+                var timeOutChange
+                var statusOutChange = "";
+                if (timeOut.value == "" || timeOut.value == null) {
+                    timeOutChange = "";
+                    statusOutChange = "Vắng";
+                } else {
+                    timeOutChange = timeOut.value
+                    diffOut = timeDifference(classInfo[2], timeOut.value);
+
+                    if (diffOut < 0) {
+                        pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Cảnh báo', 'Thời gian ra nhập không hợp lệ', 5000);
+                        return;
+                    } else {
+                        if (diffOut.minutes <= 10) {
+                            statusOutChange = "Đi học";
+                        } else {
+                            statusOutChange = 'Vắng';
+                            statusInChange = 'Vắng';
+                        }
+                    }
+                }
+
+                noteChange += "\n" + note.value;
+
+                var data_change = {
+                    student_id: studentId.value,
+                    time_in: timeIn.value,
+                    status: statusInChange + ', ' + statusOutChange,
+                    time_out: timeOutChange,
+                    note: noteChange,
+                    class_id: classIds,
+                    date: convertDateFormat(dates)
+                };
+
+                data_change = formatObjectFields(data_change);
+
+                fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data_change)
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            console.log(data.regist_list);
+                            // console.log(data.schedule_list);
+
+                            registerList = data.regist_list;
+                            scheduleList = data.schedule_list;
+
+                            registerList = formatSortArray(registerList)
+
+                            $("#form-change").fadeOut(200);
+                            $("#cover").css('position', 'relative');
+                            pushAlert('<i class="fa-solid fa-circle-check"></i>', 'Thành công', 'Bạn vừa sửa thông tin thành công', 5000);
+                            renderMember(registerList);
+                        } else {
+                            pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Lỗi', data.message, 5000);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        pushAlert('<i class="fa-solid fa-circle-xmark"></i>', 'Lỗi', 'Đã có lỗi xảy ra', 5000);
+                    });
+                // data_change = [id, classIds, timeIn.value, dates, `${statusInChange}, ${statusOutChange}`, noteChange, timeOutChange];
+                // console.log(data_change)
+            }
+        }
+
+        function convertToCSV(data) {
+            const header = ["STT", "Mã sinh viên", "Mã ca học", "Giờ điểm danh vào", "Giờ điểm danh ra", "Ngày điểm danh", "Trạng thái điểm danh vào", "Trạng thái điểm danh ra", "Ghi chú"];
+
+            let csv = header.join(",") + "\n";
+
+            data.forEach((row, i) => {
+                csv += `${i + 1}, ${row[0]}, ${row[1]}, ${row[2]}, ${row[6]}, ${row[3]}, ${row[4].split(',')[0].trim()}, ${row[4].split(',')[1].trim()}, ${row[5]}`;
+            });
+
+            return csv;
+        }
+        var select_value = document.getElementById('class-id-download')
+
+        function renderElarment(scheduleList) {
+            scheduleList.forEach(classId => {
+                const option = document.createElement("option");
+                option.value = classId[0];
+                option.textContent = classId[0];
+                select_value.appendChild(option);
+            });
+        }
+        renderElarment(scheduleList)
+        function downloadCSV() {
+            document.getElementById('class-id-download').value = '';
+            document.getElementById('date-download').value = '';
+
+            $("#form-download").fadeIn(300);
+            $("#cover").css('position', 'fixed');
+            document.getElementById('form-download').style.display = 'block';
+
+            var date_download = document.getElementById('date-download')
+
+            document.getElementById('save-download').onclick = function () {
+                let selectedClass = select_value.value;
+                let selectedDate = date_download.value;
+
+                let filteredRegister = registerList.filter(item => {
+                    let matchesClassId = selectedClass ? item[1] === selectedClass : true;
+
+                    let matchesDate = selectedDate ? item[3] === selectedDate : true;
+
+                    return matchesClassId && matchesDate;
+                });
+
+                console.log(filteredRegister);
+
+                if (filteredRegister.length > 0) {
+                    const csvData = convertToCSV(filteredRegister);
+                    console.log(csvData);
+
+                    const bom = "\uFEFF";
+                    const blob = new Blob([bom, csvData], { type: "text/csv;charset=utf-8;" });
+
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = "danh_sach_diem_danh.csv";
+                    link.click();
+
+                    $("#form-download").fadeOut(200);
+                    $("#cover").css('position', 'relative');
+                    pushAlert('<i class="fa-solid fa-circle-check"></i>', 'Thành công', 'Đã tải xuống dữ liệu thành công', 5000);
+                } else {
+                    $("#form-download").fadeOut(200);
+                    $("#cover").css('position', 'relative');
+                    pushAlert('<i class="fa-solid fa-circle-check"></i>', 'Thất bại', 'Không có bản ghi nào thỏa mãn', 5000);
+                }
+            }
+
+        };
+
+        $(document).ready(function () {
+            $("#cancel, .fa-xmark").click(function () {
+                $("#form-download").fadeOut(200);
+                $("#form-change").fadeOut(200);
+                $("#cover").css('position', 'relative');
+            })
+            $(".fa-bars").click(function () {
+                $("span.hide-text").toggle("slow")
+            });
+        });
+
+        function pushAlert(i, text, mess, time) {
+            $('body').append(
+                `<div class="animate__animated animate__bounceInLeft alert alert-info init-alert alert-dismissible m-b-0 fixed-alert">
+                    <button type="button" class="close close-fixed-alert" aria-label="Close">
+                        <span aria-hidden="true"><i class="fa-solid fa-xmark"></i></span>
+                    </button>
+                    <div class="alert-right-content">
+                        <p>${i} ${text}</p>
+                        ${mess}
+                    </div>
+                </div>`
+            );
+            setTimeout(function () {
+                $('.fixed-alert').removeClass('animate__bounceInLeft').addClass('animate__bounceOutLeft');
+                $('.fixed-alert').one('webkitAnimationEnd mozAnimationEnd MSAnimationEnd oanimationend animationend', function () {
+                    $(this).remove();
+                });
+            }, time);
+            $('.close-fixed-alert').click(function () {
+                $('.fixed-alert').removeClass('animate__bounceInLeft').addClass('animate__bounceOutLeft');
+                $('.fixed-alert').one('webkitAnimationEnd mozAnimationEnd MSAnimationEnd oanimationend animationend', function () {
+                    $(this).remove();
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

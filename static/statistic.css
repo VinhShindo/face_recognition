@@ -1,0 +1,252 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+body {  
+    font-family: Arial, sans-serif;  
+    width: 100%;
+}  
+
+.container { 
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}  
+
+header {  
+    display: flex; 
+    justify-content: space-between;  
+    align-items: center;  
+    border-bottom: 2px solid #ff8c00;  
+    padding: 20px 30px;
+    background-color: white;
+    height: 5vh;
+}  
+
+.header-info {  
+    display: flex;  
+    align-items: center;
+    gap: 20px;  
+}  
+
+.admin-area {  
+    display: flex;  
+    align-items: center;  
+    gap: 10px;  
+}  
+
+h1 {  
+    text-align: center;  
+    color: #ff8c00;  
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    
+}
+
+h2{
+    text-align: center;
+    color: #ff8c00; 
+}
+
+.login {
+    background-color: white;
+    padding: 10px 20px;
+    border: 1px solid black;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: black;
+}
+
+
+.arrow {
+    padding: 0 30px;
+    cursor: pointer;
+    font-size: 25px;
+    color: #ff8c00;
+}
+
+.arrow span {
+    display: block;
+    width: 1.3vw;
+    height: 1.3vw;
+    border-bottom: 5px solid black;
+    border-right: 5px solid black;
+    transform: rotate(45deg);
+    margin: -10px;
+    animation: animate 2s infinite;
+}
+
+.arrow span:nth-child(2) {
+    animation-delay: -0.2s;
+}
+
+.arrow span:nth-child(3) {
+    animation-delay: -0.4s;
+}
+
+@keyframes animate {
+    0% {
+        opacity: 0;
+        transform: rotate(45deg) translate(-20px, -20px);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: rotate(45deg) translate(20px, 20px);
+    }
+}
+
+/* ==================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f0f2f5;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+.container {
+    /* max-width: 900px; */
+    margin: 0 auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #ff8c00;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.filter-section {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.filter-section label {
+    margin-right: 10px;
+    font-weight: bold;
+    color: #333;
+}
+
+.filter-section select {
+    padding: 5px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.stats-table th {
+    background-color: #ff8c00;
+    color: white;
+    padding: 10px;
+    text-align: left;
+    font-weight: bold;
+}
+
+.stats-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.stats-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.stats-table tr:hover {
+    background-color: #f0f0f0;
+}
+
+.total-row {
+    font-weight: bold;
+    background-color: #e6f3ff;
+}
+
+.view-btn {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.view-btn:hover {
+    background-color: #45a049;
+}
+
+.detail-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+}
+
+.detail-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    width: 80%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.detail-table th, .detail-table td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.detail-table th {
+    background-color: #ff8c00;
+    color: white;
+}
+
+.export-btn {
+    background-color: #ff8c00;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.export-btn:hover {
+    background-color: #1976D2;
+}

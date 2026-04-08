@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý học phần</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='subject.css') }}">
+    <link rel="stylesheet" href="static/fontawesome-free-6.5.1-web/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-info">
+                <div>
+                    <a href="{{ url_for('index') }}" id="back">
+                        <div class="arrow">
+                            <i class="fa-solid fa-angle-left"></i>Back
+                        </div>
+                    </a>
+                </div>
+                <span id="current-time">--:--:--</span>
+                <span id="current-date">--/--/----</span>
+            </div>
+            <h1>Quản lý thông tin học phần</h1>
+        </header>
+        <main>
+            <div class="header-main">
+                <input type="search" id="search" oninput="searchUser()" placeholder="Nhập mã học phần cần tìm...">
+            </div>
+
+            <div class="subject">
+                <table id="group">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã học phần</th>
+                            <th>Tên học phần</th>
+                            <th>Số tín chỉ</th>
+                            <th>Thông tin chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody id="group_subject"></tbody>
+                </table>
+            </div>
+
+            <!-- Thêm class 'slide-box' để hỗ trợ hiệu ứng -->
+            <div class="box_subject slide-box" id="details_box" style="display: none; max-height: 0; overflow: hidden;">
+                <div class="student_subjec scroll-table">
+                    <h2>Danh sách sinh viên theo học phần</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã sinh viên</th>
+                                    <th>Mã học phần</th>
+                                </tr>
+                            </thead>
+                            <tbody id="group_student_subjec"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="teacher_subject scroll-table">
+                    <h2>Danh sách giảng viên theo học phần</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã giảng viên</th>
+                                    <th>Mã học phần</th>
+                                </tr>
+                            </thead>
+                            <tbody id="group_teacher_subject"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const subjectGroup = document.querySelector("#group_subject");
+        const studentSubjectGroup = document.querySelector("#group_student_subjec");
+        const teacherSubjectGroup = document.querySelector("#group_teacher_subject");
+        const detailsBox = document.getElementById("details_box");
+
+        var subjectList = {{ subject_list | tojson }};
+        var studentSubject = {{ student_subject | tojson }};
+        var teacherSubject = {{ teacher_subject | tojson }};
+
+        subjectList.sort((a, b) => a[0].localeCompare(b[0]));
+        studentSubject.sort((a, b) => a[0] - b[0]);
+        teacherSubject.sort((a, b) => a[0].localeCompare(b[0]));
+
+        function renderSubjects(list) {
+            const htmls = list.map((subject, index) => `
+                <tr onclick="showDetails('${subject[0]}')">
+                    <td>${index + 1}</td>
+                    <td>${subject[0]}</td>
+                    <td>${subject[1]}</td>
+                    <td>${subject[2]}</td>
+                    <td>${subject[3]}</td>
+                </tr>
+            `);
+            subjectGroup.innerHTML = htmls.join('');
+        }
+
+        function renderDetails(element, data) {
+            const htmls = data.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item[0]}</td>
+                    <td>${item[1]}</td>
+                </tr>
+            `);
+            element.innerHTML = htmls.join('');
+        }
+
+        let currentSubjectCode = null;
+
+        function showDetails(subjectCode) {
+            const box = document.getElementById("details_box");
+
+            if (currentSubjectCode === subjectCode) {
+                box.style.maxHeight = '0';
+                box.style.opacity = '0';
+                setTimeout(() => {
+                    box.style.display = 'none';
+                }, 300);
+                currentSubjectCode = null;
+                return;
+            }
+
+            const filteredStudents = studentSubject.filter(s => s[1] === subjectCode);
+            const filteredTeachers = teacherSubject.filter(t => t[1] === subjectCode);
+
+            renderDetails(studentSubjectGroup, filteredStudents);
+            renderDetails(teacherSubjectGroup, filteredTeachers);
+
+            // Hiện lại
+            box.style.display = 'flex';
+            setTimeout(() => {
+                box.style.maxHeight = '1000px';
+                box.style.opacity = '1';
+            }, 10);
+
+            currentSubjectCode = subjectCode;
+        }
+
+
+
+        function searchUser() {
+            const value = document.getElementById('search').value.toUpperCase();
+            const filteredSubjects = subjectList.filter(subject => subject[0].toUpperCase().includes(value));
+            renderSubjects(filteredSubjects);
+            detailsBox.style.display = 'none';
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const formattedTime = `${(hours % 12 || 12).toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${period}`;
+
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}-${month}-${year}`;
+
+            document.getElementById("current-time").textContent = formattedTime;
+            document.getElementById("current-date").textContent = formattedDate;
+        }
+
+        renderSubjects(subjectList);
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+
+</html>
