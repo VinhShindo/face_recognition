@@ -31,56 +31,18 @@ DATASET → EXTRACT VECTOR → CONCAT VECTOR → LOAD VECTOR → REALTIME RECOGN
 
 # 🧠 Sơ đồ kiến trúc hệ thống
 
-```
-        Camera / Dataset
-              │
-              ▼
-        Face Detection
-          (InsightFace)
-              │
-              ▼
-        Face Embedding
-             512D
-              │
-              ▼
-        Vector Database
-              │
-              ▼
-      Real-time Recognition
-              │
-              ▼
-        Anti Spoof Check
-              │
-              ▼
-         Attendance Web
-              │
-              ▼
-           PostgreSQL
-```
+<img width="1617" height="855" alt="image" src="https://github.com/user-attachments/assets/a3cc5d1b-e9f5-448f-bf0c-4eb3271df222" />
 
 ---
 
 # 🎬 Video kết quả test
 
-Thêm video demo vào thư mục:
-
-```
-demo/demo.mp4
-```
-
-Hoặc nhúng youtube:
-
-```
-https://youtube.com/your-demo
-```
-
-Demo nên gồm:
-
-- ✅ nhận diện đúng người
-- ✅ reject unknown
-- ✅ reject fake face
-- ✅ realtime detection
-- ✅ lưu database điểm danh
+<iframe 
+  src="https://drive.google.com/file/d/1N-b3t8vLU9F-Bj2XzLPDCYwdQ3AUxnVf/preview" 
+  width="100%" 
+  height="480" 
+  allow="autoplay">
+</iframe>
 
 ---
 
