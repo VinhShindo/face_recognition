@@ -37,12 +37,7 @@ DATASET → EXTRACT VECTOR → CONCAT VECTOR → LOAD VECTOR → REALTIME RECOGN
 
 # 🎬 Video kết quả test
 
-<iframe 
-  src="https://drive.google.com/file/d/1N-b3t8vLU9F-Bj2XzLPDCYwdQ3AUxnVf/preview" 
-  width="100%" 
-  height="480" 
-  allow="autoplay">
-</iframe>
+[![Xem video](https://img.youtube.com/vi/dQw4w9WgXcQ/0.jpg)](https://drive.google.com/file/d/1N-b3t8vLU9F-Bj2XzLPDCYwdQ3AUxnVf/view)
 
 ---
 
