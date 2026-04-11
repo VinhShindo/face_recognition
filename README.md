@@ -1,170 +1,138 @@
-# Face Recognition System
+# Face Recognition Project
 
-## 📌 Introduction
+Dự án nhận diện khuôn mặt sử dụng Python, OpenCV và face_recognition.
 
-This project is a **Face Recognition System** built using Python, OpenCV, and the `face_recognition` library.
-It can detect and recognize human faces from:
-
-* Images
-* Videos
-* Webcam (real-time)
-
-The system uses deep learning-based face embeddings to identify individuals with high accuracy.
+Pipeline:
+1. Thu thập dữ liệu khuôn mặt
+2. Encode khuôn mặt (training)
+3. Lưu file embeddings
+4. Nhận diện realtime
 
 ---
 
-## 🚀 Features
+# 1. Cài đặt
 
-* Detect faces in images and videos
-* Recognize known faces using trained dataset
-* Real-time face recognition via webcam
-* Store and load face encodings for faster processing
-* Support multiple faces in a single frame
+## Clone repo
 
----
-
-## 🧠 Technologies Used
-
-* Python
-* OpenCV
-* face_recognition (dlib-based)
-* NumPy
-* Pickle (for saving encodings)
-
----
-
-## ⚙️ How It Works
-
-1. **Collect Dataset**
-
-   * Store images of known people in dataset folders
-
-2. **Encode Faces**
-
-   * Convert faces into 128-dimension vectors (embeddings)
-
-3. **Train Model**
-
-   * Use KNN (or distance comparison) to classify faces
-
-4. **Recognition**
-
-   * Compare input face with stored encodings
-   * Output name if matched, otherwise "Unknown"
-
----
-
-## 📂 Project Structure
-
-```
-face_recognition/
-│── dataset/                # Training images
-│── dataset_webcam/         # Webcam captured dataset
-│── image_test/             # Test images
-│── video_test/             # Test videos
-│── webcam_test/            # Webcam output
-│
-│── Face_Recognition_image.py
-│── Face_Recognition_video.py
-│── Face_Recognition_webcam.py
-│
-│── Face_Recognition.ipynb
-│── encodings.pickle
-│── encodings_webcam.pickle
-│── README.md
-```
-
----
-
-## 🔧 Installation
-
-### 1. Clone repository
-
-```
 git clone https://github.com/VinhShindo/face_recognition.git
 cd face_recognition
-```
 
-### 2. Install dependencies
+## Tạo môi trường ảo
 
-```
-pip install opencv-python
+Windows:
+python -m venv venv
+venv\Scripts\activate
+
+Linux/Mac:
+python3 -m venv venv
+source venv/bin/activate
+
+## Cài thư viện
+
+pip install -r requirements.txt
+
+Nếu lỗi:
+pip install cmake
+pip install dlib
 pip install face_recognition
-pip install numpy
-```
+pip install opencv-python
 
 ---
 
-## ▶️ Usage
+# 2. Cấu trúc thư mục
 
-### Run with image
-
-```
-python Face_Recognition_image.py
-```
-
-### Run with video
-
-```
-python Face_Recognition_video.py
-```
-
-### Run with webcam
-
-```
-python Face_Recognition_webcam.py
-```
+face_recognition/
+│
+├── dataset/
+│   ├── person1/
+│   │   ├── img1.jpg
+│   │   ├── img2.jpg
+│   │
+│   ├── person2/
+│
+├── capture_dataset.py
+├── encode_faces.py
+├── recognize.py
+├── encodings.pickle
+└── README.md
 
 ---
 
-## 📸 Demo
+# 3. Bước 1 — Thu thập dữ liệu
 
-* Detect and recognize faces in real-time
-* Draw bounding box around detected faces
-* Display name of recognized person
+python capture_dataset.py
 
----
+- Mở webcam
+- Nhấn S để lưu ảnh
+- Nhấn Q để thoát
 
-## 📊 Model Details
+Ảnh lưu tại:
 
-* Uses pre-trained deep learning model from `face_recognition`
-* Generates **128-d face embeddings**
-* Classification based on distance / KNN
+dataset/<ten_nguoi>/
 
----
-
-## ⚡ Advantages
-
-* Easy to use and implement
-* Works in real-time
-* No need to train deep model from scratch
-* Lightweight and fast
+Khuyến nghị:
+- 20–50 ảnh / người
+- nhiều góc mặt
+- ánh sáng khác nhau
 
 ---
 
-## ⚠️ Limitations
+# 4. Bước 2 — Encode khuôn mặt
 
-* Accuracy depends on dataset quality
-* Sensitive to lighting and angle
-* Not optimized for large-scale deployment
+python encode_faces.py
 
----
-
-## 🔮 Future Improvements
-
-* Improve accuracy with more data
-* Integrate database (MySQL / Firebase)
-* Deploy as web app (Flask / Django)
-* Add face mask detection / emotion recognition
+Script sẽ:
+- đọc dataset
+- detect face
+- encode 128D
+- lưu encodings.pickle
 
 ---
 
-## 👨‍💻 Author
+# 5. Bước 3 — Nhận diện realtime
 
-* Vinh Shindo
+python recognize.py
+
+Script sẽ:
+- load encodings
+- mở webcam
+- detect face
+- so sánh embedding
+- hiển thị tên
 
 ---
 
-## 📄 License
+# 6. Logic hệ thống
 
-This project is for educational purposes.
+dataset → encode → pickle → recognize
+
+---
+
+# 7. Điều chỉnh độ chính xác
+
+Trong recognize.py:
+
+tolerance = 0.5
+
+0.6 default  
+0.5 tốt  
+0.4 chặt hơn  
+
+---
+
+# 8. Requirements
+
+Python >= 3.8
+
+Libraries:
+- face_recognition
+- dlib
+- opencv-python
+- numpy
+- imutils
+
+---
+
+# Author
+
+VinhShindo
